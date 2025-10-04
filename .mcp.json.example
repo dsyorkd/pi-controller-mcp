@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "pi-controller": {
+      "command": "node",
+      "args": ["dist/index.js"],
+      "env": {
+        "PI_CONTROLLER_URL": "https://pi-controller.local:8080",
+        "PI_CONTROLLER_USERNAME": "admin",
+        "PI_CONTROLLER_PASSWORD": "your-password-here",
+        "PI_CONTROLLER_TLS_VERIFY": "true",
+        "LOG_LEVEL": "info"
+      }
+    }
+  }
+}
