@@ -2,9 +2,9 @@ import { AxiosInstance } from "axios";
 import { Config } from "../config.js";
 
 interface AuthResponse {
-  token: string;
-  refreshToken?: string;
-  expiresIn?: number;
+  access_token: string;
+  refresh_token?: string;
+  expires_in?: number;
 }
 
 /**
@@ -41,11 +41,11 @@ export class AuthManager {
           }
         );
 
-        this.token = response.data.token;
-        this.refreshTokenValue = response.data.refreshToken || null;
+        this.token = response.data.access_token;
+        this.refreshTokenValue = response.data.refresh_token || null;
 
-        // Calculate token expiry (default to 1 hour if not provided)
-        const expiresIn = response.data.expiresIn || 3600;
+        // Calculate token expiry (default to 15 minutes if not provided)
+        const expiresIn = response.data.expires_in || 900;
         this.tokenExpiry = Date.now() + (expiresIn * 1000);
       } catch (error: any) {
         throw new Error(
@@ -102,14 +102,14 @@ export class AuthManager {
       const response = await this.client.post<AuthResponse>(
         "/api/v1/auth/refresh",
         {
-          refreshToken: this.refreshTokenValue,
+          refresh_token: this.refreshTokenValue,
         }
       );
 
-      this.token = response.data.token;
-      this.refreshTokenValue = response.data.refreshToken || this.refreshTokenValue;
+      this.token = response.data.access_token;
+      this.refreshTokenValue = response.data.refresh_token || this.refreshTokenValue;
 
-      const expiresIn = response.data.expiresIn || 3600;
+      const expiresIn = response.data.expires_in || 900;
       this.tokenExpiry = Date.now() + (expiresIn * 1000);
     } catch (error: any) {
       throw new Error(

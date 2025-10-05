@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from "axios";
+import https from "https";
 import { Config } from "../config.js";
 import { AuthManager } from "./auth.js";
 
@@ -20,9 +21,9 @@ export class PiControllerClient {
       // TLS configuration
       httpsAgent: config.tlsVerify
         ? undefined
-        : {
+        : new https.Agent({
             rejectUnauthorized: false,
-          },
+          }),
     });
 
     // Initialize auth manager
@@ -31,6 +32,12 @@ export class PiControllerClient {
     // Add request interceptor to attach auth token
     this.client.interceptors.request.use(
       async (config) => {
+        // Skip auth for login and refresh endpoints to avoid circular dependency
+        const url = config.url || "";
+        if (url.includes("/auth/login") || url.includes("/auth/refresh")) {
+          return config;
+        }
+
         const token = await this.authManager.getToken();
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
